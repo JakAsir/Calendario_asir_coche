@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario Coche Compartido</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0f0c29;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 107, 107, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(78, 205, 196, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 90% 10%, rgba(255, 217, 61, 0.3) 0%, transparent 50%);
+            filter: blur(60px);
+            animation: morphBlobs 20s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px);
+            pointer-events: none;
+        }
+
+        @keyframes morphBlobs {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(30px, -30px) scale(1.1);
+            }
+            66% {
+                transform: translate(-20px, 20px) scale(0.9);
+            }
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        h1 {
+            color: white;
+            font-size: 3.5em;
+            font-weight: 800;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .toggle-button {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(155, 89, 182, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(155, 89, 182, 0.6);
+        }
+
+        .toggle-button:active {
+            transform: translateY(0);
+        }
+
+        .toggle-button.active {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.4);
+        }
+
+        .legend {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 60px;
+            flex-wrap: wrap;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            transition: transform 0.3s ease;
+        }
+
+        .legend-item:hover {
+            transform: scale(1.05);
+        }
+
+        .legend-color {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .legend-item:hover .legend-color {
+            transform: rotate(5deg);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .month-section {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .month-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+        }
+
+        .month-title {
+            font-size: 2.2em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        .calendar-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 8px;
+        }
+
+        .calendar-table th {
+            padding: 15px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.95em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .calendar-table td {
+            padding: 0;
+            text-align: center;
+            position: relative;
+            height: 90px;
+        }
+
+        .day-cell {
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 2px solid transparent;
+            background: #f8f9fa;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .day-cell:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .day-number {
+            font-weight: 700;
+            color: #333;
+            font-size: 1.4em;
+            margin-bottom: 4px;
+        }
+
+        .holiday-marker {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 1.2em;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .driver-badge {
+            font-size: 0.75em;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .javi-week .day-cell {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+            border-color: #ff6b6b;
+        }
+
+        .javi-week .day-number {
+            color: white;
+        }
+
+        .javi-week .driver-badge {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .pena-week .day-cell {
+            background: linear-gradient(135deg, #4ecdc4, #44a3a0);
+            color: white;
+            border-color: #4ecdc4;
+        }
+
+        .pena-week .day-number {
+            color: white;
+        }
+
+        .pena-week .driver-badge {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .manu-week .day-cell {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+            border-color: #9b59b6;
+        }
+
+        .manu-week .day-number {
+            color: white;
+        }
+
+        .manu-week .driver-badge {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .fran-week .day-cell {
+            background: linear-gradient(135deg, #ffd93d, #f5c542);
+            color: #333;
+            border-color: #ffd93d;
+        }
+
+        .fran-week .day-number {
+            color: #333;
+        }
+
+        .fran-week .driver-badge {
+            background: rgba(0, 0, 0, 0.15);
+            color: #333;
+        }
+
+        .current-week .day-cell {
+            border: 3px solid #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2), 0 8px 25px rgba(0,0,0,0.15);
+            animation: pulseWeek 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseWeek {
+            0%, 100% {
+                box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2), 0 8px 25px rgba(0,0,0,0.15);
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(102, 126, 234, 0.3), 0 12px 30px rgba(0,0,0,0.2);
+            }
+        }
+
+        .empty-cell .day-cell {
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .empty-cell .day-cell:hover {
+            transform: none;
+        }
+
+        .today .day-cell::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+            animation: todayPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes todayPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        @media (max-width: 1200px) {
+            h1 { font-size: 2.5em; }
+            .month-section { padding: 25px; }
+            .calendar-table { border-spacing: 6px; }
+            .day-cell { height: 75px; }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 20px 10px; }
+            h1 { font-size: 2em; }
+            .subtitle { font-size: 1em; }
+            .legend { gap: 30px; padding: 20px; }
+            .month-section { padding: 20px; }
+            .calendar-table { border-spacing: 4px; }
+            .calendar-table th { font-size: 0.75em; padding: 10px 5px; }
+            .day-cell { height: 60px; }
+            .day-number { font-size: 1.1em; }
+            .driver-badge { font-size: 0.65em; padding: 3px 8px; }
+            .toggle-button { padding: 12px 20px; font-size: 0.95em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚗 Calendario Compartido</h1>
+            <div class="subtitle">Octubre 2025 - Junio 2026</div>
+        </header>
+
+        <div class="controls">
+            <button class="toggle-button" id="togglemanu">
+                <span id="toggleIcon">➕</span>
+                <span id="toggleText">Añadir manu</span>
+            </button>
+        </div>
+        
+        <div class="legend" id="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #ff6b6b, #ee5a6f);"></div>
+                <span>Javi</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #4ecdc4, #44a3a0);"></div>
+                <span>Peña</span>
+            </div>
+            <div class="legend-item" id="manuLegend" style="display: none;">
+                <div class="legend-color" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);"></div>
+                <span>manu</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #ffd93d, #f5c542);"></div>
+                <span>Fran</span>
+            </div>
+        </div>
+
+        <div id="calendars"></div>
+    </div>
+
+    <script>
+        let manuActive = false;
+        const driversBase = ['javi', 'pena', 'fran'];
+        const driversWithmanu = ['javi', 'pena', 'manu', 'fran'];
+        let drivers = [...driversBase];
+        
+        const driverNames = { 
+            'javi': 'Javi', 
+            'pena': 'Peña', 
+            'manu': 'manu',
+            'fran': 'Fran' 
+        };
+        
+        const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                           'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        const dayNames = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+        // Festivos nacionales España 2025-2026
+        const holidays = [
+            '2025-10-12', // Fiesta Nacional
+            '2025-11-01', // Todos los Santos
+            '2025-12-06', // Constitución
+            '2025-12-08', // Inmaculada
+            '2025-12-25', // Navidad
+            '2026-01-01', // Año Nuevo
+            '2026-01-06', // Reyes
+            '2026-04-03', // Viernes Santo
+            '2026-05-01', // Día del Trabajo
+            '2026-08-15', // Asunción
+            '2026-10-12', // Fiesta Nacional
+            '2026-11-01', // Todos los Santos
+            '2026-12-06', // Constitución
+            '2026-12-08', // Inmaculada
+            '2026-12-25'  // Navidad
+        ];
+
+        function isHoliday(date) {
+            const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+            return holidays.includes(dateStr);
+        }
+
+        function getMonday(d) {
+            d = new Date(d);
+            const day = d.getDay();
+            const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+            return new Date(d.setDate(diff));
+        }
+
+        function isToday(date) {
+            const today = new Date();
+            return date.getDate() === today.getDate() &&
+                   date.getMonth() === today.getMonth() &&
+                   date.getFullYear() === today.getFullYear();
+        }
+
+        function isSameWeek(date, weekStart) {
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekEnd.getDate() + 6);
+            return date >= weekStart && date <= weekEnd;
+        }
+
+        function getCurrentWeekMonday() {
+            return getMonday(new Date());
+        }
+
+        function getWeekDriver(date, firstWeekMonday) {
+            if (date < firstWeekMonday) return null;
+            const weekMonday = getMonday(date);
+            const diffTime = weekMonday - firstWeekMonday;
+            const diffWeeks = Math.floor(diffTime / (7 * 24 * 60 * 60 * 1000));
+            return drivers[diffWeeks % drivers.length];
+        }
+
+        function generateCalendar() {
+            const container = document.getElementById('calendars');
+            container.innerHTML = '';
+            
+            const startDate = new Date(2025, 9, 1);
+            const endDate = new Date(2026, 5, 30);
+            const firstWeekMonday = getMonday(new Date(2025, 9, 20));
+            const currentWeekMonday = getCurrentWeekMonday();
+
+            let currentMonth = startDate.getMonth();
+            let currentYear = startDate.getFullYear();
+
+            while (currentYear < endDate.getFullYear() || 
+                   (currentYear === endDate.getFullYear() && currentMonth <= endDate.getMonth())) {
+                
+                const monthSection = document.createElement('div');
+                monthSection.className = 'month-section';
+                
+                const monthTitle = document.createElement('div');
+                monthTitle.className = 'month-title';
+                monthTitle.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+                monthSection.appendChild(monthTitle);
+
+                const table = document.createElement('table');
+                table.className = 'calendar-table';
+
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                dayNames.forEach(day => {
+                    const th = document.createElement('th');
+                    th.textContent = day;
+                    headerRow.appendChild(th);
+                });
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+
+                const tbody = document.createElement('tbody');
+                const firstDay = new Date(currentYear, currentMonth, 1);
+                const lastDay = new Date(currentYear, currentMonth + 1, 0);
+                
+                let dayOfWeek = firstDay.getDay();
+                dayOfWeek = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+
+                let currentDay = 1;
+                let row = document.createElement('tr');
+                let currentWeekDriver = null;
+
+                for (let i = 0; i < dayOfWeek; i++) {
+                    const cell = document.createElement('td');
+                    cell.className = 'empty-cell';
+                    cell.innerHTML = '<div class="day-cell"></div>';
+                    row.appendChild(cell);
+                }
+
+                while (currentDay <= lastDay.getDate()) {
+                    const cellDate = new Date(currentYear, currentMonth, currentDay);
+                    const currentDayOfWeek = cellDate.getDay();
+                    const mondayOfWeek = currentDayOfWeek === 0 ? 6 : currentDayOfWeek - 1;
+
+                    if (mondayOfWeek === 0) {
+                        if (cellDate >= firstWeekMonday) {
+                            currentWeekDriver = getWeekDriver(cellDate, firstWeekMonday);
+                            const isCurrentWeek = isSameWeek(cellDate, currentWeekMonday);
+                            row.className = `week-row ${currentWeekDriver}-week`;
+                            if (isCurrentWeek) {
+                                row.classList.add('current-week');
+                            }
+                        }
+                    }
+
+                    const cell = document.createElement('td');
+                    if (isToday(cellDate)) {
+                        cell.className = 'today';
+                    }
+
+                    const dayCell = document.createElement('div');
+                    dayCell.className = 'day-cell';
+
+                    if (isHoliday(cellDate)) {
+                        const holidayMarker = document.createElement('div');
+                        holidayMarker.className = 'holiday-marker';
+                        holidayMarker.textContent = '❌';
+                        dayCell.appendChild(holidayMarker);
+                    }
+
+                    const dayNumber = document.createElement('div');
+                    dayNumber.className = 'day-number';
+                    dayNumber.textContent = currentDay;
+                    dayCell.appendChild(dayNumber);
+
+                    if (mondayOfWeek === 0 && cellDate >= firstWeekMonday && currentWeekDriver) {
+                        const badge = document.createElement('div');
+                        badge.className = 'driver-badge';
+                        badge.textContent = driverNames[currentWeekDriver];
+                        dayCell.appendChild(badge);
+                    }
+
+                    cell.appendChild(dayCell);
+                    row.appendChild(cell);
+
+                    if (row.children.length === 7) {
+                        tbody.appendChild(row);
+                        row = document.createElement('tr');
+                        currentWeekDriver = null;
+                    }
+
+                    currentDay++;
+                }
+
+                while (row.children.length < 7 && row.children.length > 0) {
+                    const cell = document.createElement('td');
+                    cell.className = 'empty-cell';
+                    cell.innerHTML = '<div class="day-cell"></div>';
+                    row.appendChild(cell);
+                }
+
+                if (row.children.length > 0) {
+                    tbody.appendChild(row);
+                }
+
+                table.appendChild(tbody);
+                monthSection.appendChild(table);
+                container.appendChild(monthSection);
+
+                currentMonth++;
+                if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                }
+            }
+        }
+
+        // Toggle manu
+        document.getElementById('togglemanu').addEventListener('click', function() {
+            manuActive = !manuActive;
+            const button = this;
+            const icon = document.getElementById('toggleIcon');
+            const text = document.getElementById('toggleText');
+            const manuLegend = document.getElementById('manuLegend');
+
+            if (manuActive) {
+                drivers = [...driversWithmanu];
+                button.classList.add('active');
+                icon.textContent = '✓';
+                text.textContent = 'manu Activo';
+                manuLegend.style.display = 'flex';
+            } else {
+                drivers = [...driversBase];
+                button.classList.remove('active');
+                icon.textContent = '➕';
+                text.textContent = 'Añadir manu';
+                manuLegend.style.display = 'none';
+            }
+
+            generateCalendar();
+        });
+
+        generateCalendar();
+    </script>
+</body>
+</html>
